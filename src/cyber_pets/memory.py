@@ -4,6 +4,7 @@ import hashlib
 import math
 import time
 from collections import deque
+from typing import Optional
 
 from .models import MemoryItem
 
@@ -25,13 +26,14 @@ class MemorySystem:
         self.long_term.append(item)
         return item
 
-    def retrieve(self, query: str, top_k: int = 3) -> list[MemoryItem]:
+    def retrieve(self, query: str, top_k: int = 3, min_score: float = 0.12) -> list[MemoryItem]:
         qv = self.embed(query)
         scored = [(self.cosine_similarity(qv, m.vector) * m.importance, m) for m in self.long_term]
         scored.sort(key=lambda x: x[0], reverse=True)
-        return [m for _, m in scored[:top_k]]
+        filtered = [m for score, m in scored if score >= min_score]
+        return filtered[:top_k]
 
-    def apply_forgetting(self, decay_lambda: float = 0.01, now: float | None = None) -> None:
+    def apply_forgetting(self, decay_lambda: float = 0.01, now: Optional[float] = None) -> None:
         now = now or time.time()
         for mem in self.long_term:
             elapsed_hours = max(0.0, (now - mem.created_at) / 3600)

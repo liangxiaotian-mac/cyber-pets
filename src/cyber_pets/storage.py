@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from typing import List, Tuple, Union
 
 from .models import Personality
 
 
 class SQLiteStore:
-    def __init__(self, db_path: str | Path, schema_path: str | Path) -> None:
+    def __init__(self, db_path: Union[str, Path], schema_path: Union[str, Path]) -> None:
         self.db_path = Path(db_path)
         self.schema_path = Path(schema_path)
         self.conn = sqlite3.connect(self.db_path)
@@ -71,4 +72,59 @@ class SQLiteStore:
                 reason,
             ),
         )
+        self.conn.commit()
+
+    def load_pet_name(self) -> str:
+        row = self.conn.execute("SELECT pet_name FROM pet_profile WHERE id = 1").fetchone()
+        if row is None:
+            return "小赛博"
+        name = str(row["pet_name"]).strip()
+        return name or "小赛博"
+
+    def save_pet_name(self, name: str) -> None:
+        self.conn.execute(
+            """
+            UPDATE pet_profile
+            SET pet_name = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = 1
+            """,
+            (name,),
+        )
+        self.conn.commit()
+
+    def load_recent_conversations(self, limit: int = 20) -> List[Tuple[str, str]]:
+        rows = self.conn.execute(
+            """
+            SELECT role, content
+            FROM conversations
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        ordered = list(reversed(rows))
+        return [(str(row["role"]), str(row["content"])) for row in ordered]
+
+    def load_setting(self, key: str, default: str = "") -> str:
+        row = self.conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        if row is None:
+            return default
+        return str(row["value"])
+
+    def save_setting(self, key: str, value: str) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO settings (key, value, updated_at)
+            VALUES (?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(key) DO UPDATE SET
+              value = excluded.value,
+              updated_at = CURRENT_TIMESTAMP
+            """,
+            (key, value),
+        )
+        self.conn.commit()
+
+    def clear_memory_records(self) -> None:
+        self.conn.execute("DELETE FROM conversations")
+        self.conn.execute("DELETE FROM memories")
         self.conn.commit()

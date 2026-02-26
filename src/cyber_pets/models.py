@@ -15,7 +15,7 @@ class EmotionState(str, Enum):
     TSUNDERE = "傲娇"
 
 
-@dataclass(slots=True)
+@dataclass
 class Personality:
     affection: int = 50
     extroversion: int = 50
@@ -30,7 +30,7 @@ class Personality:
             setattr(self, key, min(100, max(0, current + delta)))
 
 
-@dataclass(slots=True)
+@dataclass
 class MemoryItem:
     content: str
     mem_type: str
@@ -39,7 +39,7 @@ class MemoryItem:
     vector: list[float] = field(default_factory=list)
 
 
-@dataclass(slots=True)
+@dataclass
 class PetContext:
     weather: str = "clear"
     hour: int = 12

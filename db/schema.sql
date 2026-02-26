@@ -52,8 +52,21 @@ CREATE TABLE IF NOT EXISTS growth_status (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS pet_profile (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  pet_name TEXT NOT NULL DEFAULT '小赛博',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 INSERT OR IGNORE INTO personality (id) VALUES (1);
 INSERT OR IGNORE INTO growth_status (id) VALUES (1);
+INSERT OR IGNORE INTO pet_profile (id) VALUES (1);
 
 CREATE INDEX IF NOT EXISTS idx_conversations_timestamp ON conversations (timestamp);
 CREATE INDEX IF NOT EXISTS idx_memories_type ON memories (type);

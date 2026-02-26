@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from .models import Personality
 
 
-@dataclass(slots=True)
+@dataclass
 class PersonalityEngine:
     daily_cap: int = 6
     _applied_today: dict[str, int] = field(default_factory=dict)

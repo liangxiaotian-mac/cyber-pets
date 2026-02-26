@@ -19,6 +19,72 @@ pip install -e .
 python -m cyber_pets.cli
 ```
 
+## 桌面悬浮版（推荐）
+
+新增桌面悬浮宠物窗口（可拖拽、可置顶、可调透明度），并内置聊天输入框：
+
+```bash
+./start-desktop
+```
+
+或手动运行：
+
+```bash
+PYTHONPATH=src python3 -m cyber_pets.desktop
+```
+
+### 可选：启用本地大模型回复（Ollama）
+
+现在默认会启用 Ollama。首次运行 `python -m cyber_pets.cli` 时，程序会自动尝试：
+
+- 自动安装 Ollama（macOS + Homebrew）
+- 自动启动 Ollama 服务
+- 自动拉取模型（默认 `qwen2.5:3b`）
+
+启动过程会输出分阶段日志（`[启动 HH:MM:SS] ...`），模型下载期间会周期性显示“已等待 Ns”进度心跳。
+
+可选参数：
+
+- `CYBER_PETS_OLLAMA_MODEL`（默认 `qwen2.5:3b`）
+- `CYBER_PETS_OLLAMA_BASE_URL`（默认 `http://127.0.0.1:11434`）
+- `CYBER_PETS_OLLAMA_TIMEOUT`（默认 `30` 秒）
+- `CYBER_PETS_AUTO_SETUP_OLLAMA`（默认 `1`，设为 `0` 关闭自动安装）
+- `CYBER_PETS_AUTO_PULL_MODEL`（默认 `1`，设为 `0` 关闭自动拉取）
+
+### 语音输出（TTS）
+
+支持 macOS `say` 语音播报，并按情绪自动调节语速（开心快一点、难过慢一点等）。
+
+- `CYBER_PETS_TTS`：是否开启（`1/0`）
+- `CYBER_PETS_TTS_PROVIDER`：`say` 或 `edge`（默认脚本为 `edge`，不可用会自动回退 `say`）
+- `CYBER_PETS_TTS_RATE`：基础语速（默认 `190`）
+- `CYBER_PETS_TTS_VOICE`：可选声音（如 `Tingting`）
+- `CYBER_PETS_TTS_VOICE_ZH`：中文优先音色（默认 `Tingting`）
+- `CYBER_PETS_TTS_EDGE_VOICE`：edge-tts 音色（默认 `zh-CN-XiaoxiaoNeural`）
+- `CYBER_PETS_TTS_INTERRUPT`：新回复是否打断上一次播报（默认 `1`）
+- `CYBER_PETS_AUTO_SETUP_EDGE_TTS`：缺少 `edge-tts` 时自动安装（默认 `1`）
+- `CYBER_PETS_EDGE_TTS_INSTALL_TIMEOUT`：自动安装超时秒数（默认 `180`）
+
+启动时会显示 TTS 安装进度日志（检测/安装中/成功或失败回退）。
+
+## 系统权限（可选）
+
+默认关闭。开启后，宠物可执行有限系统动作（每次都要二次确认）：
+
+```bash
+CYBER_PETS_ENABLE_SYSTEM_ACTIONS=1 PYTHONPATH=src python3 -m cyber_pets.cli
+```
+
+支持的自然语言指令示例：
+
+- `帮我在桌面创建文件夹 工作资料`
+- `帮我写个word 周报 内容：本周完成了登录模块重构`
+- `打开浏览器访问 google`
+- `帮我写个日记`
+- `改下日记名字，用今天的日期`
+- `帮我记个待办：明天 10 点开组会`
+- `帮我查一下今天的天气`
+
 ## 运行测试
 
 ```bash

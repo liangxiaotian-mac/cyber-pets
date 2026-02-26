@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from .models import EmotionState, PetContext
 
 
-@dataclass(slots=True)
+@dataclass
 class EmotionEngine:
     recalc_interval_minutes: int = 30
 
@@ -30,6 +30,15 @@ class EmotionEngine:
 
         weights[EmotionState.HAPPY] += max(0.0, context.interaction_score * 8)
         weights[EmotionState.CALM] += max(0.0, context.interaction_score * 3)
+
+        # 低互动分通常对应消极、拒绝或冲突语境，提升负向情绪权重，
+        # 避免在用户明显低落时仍长期保持“开心”。
+        if context.interaction_score <= 0.35:
+            intensity = max(0.0, (0.35 - context.interaction_score) / 0.35)
+            weights[EmotionState.SAD] += 10 + intensity * 16
+            weights[EmotionState.ANGRY] += 4 + intensity * 10
+            weights[EmotionState.HAPPY] -= 6 + intensity * 10
+            weights[EmotionState.CALM] -= 4 + intensity * 8
 
         weights[EmotionState.BORED] += max(0.0, context.ignored_hours * 1.8)
         weights[EmotionState.SAD] += max(0.0, context.ignored_hours * 1.2)
